@@ -1,5 +1,7 @@
 import 'dart:async';
 
+/// Coalesces [exec] calls while a scheduled callback is pending.
+/// Only the first callback runs; later calls are ignored until it starts.
 class GetMicrotask {
   int _version = 0;
   int _microtask = 0;
@@ -19,10 +21,12 @@ class GetMicrotask {
   }
 }
 
+/// Executes queued jobs one at a time in insertion order.
 class GetQueue {
   final List<_Item> _queue = [];
   bool _active = false;
 
+  /// Enqueues [job] and returns a future for its result.
   Future<T> add<T>(Function job) {
     var completer = Completer<T>();
     _queue.add(_Item(completer, job));
@@ -30,6 +34,9 @@ class GetQueue {
     return completer.future;
   }
 
+  /// Removes waiting jobs without stopping the currently running job.
+  /// 
+  /// Futures returned by [add] for removed jobs remain incomplete.
   void cancelAllJobs() {
     _queue.clear();
   }
