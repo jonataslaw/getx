@@ -991,12 +991,30 @@ extension GetNavigationExt on GetInterface {
       }
     }
 
+    // A result is only delivered by the pop that closes the overlay, so the
+    // overlay on top is closed with it and the remaining ones are left to the
+    // closeAll helpers.
+    if (result != null) {
+      if (closeDialog && (isDialogOpen ?? false)) {
+        closeOverlay(id: id, result: result);
+        closeDialog = false;
+      } else if (closeBottomSheet && (isBottomSheetOpen ?? false)) {
+        closeOverlay(id: id, result: result);
+        closeBottomSheet = false;
+      }
+    }
+
     handleClose(closeSnackbar, closeAllSnackbars, closeCurrentSnackbar);
-    handleClose(closeDialog, closeAllDialogs, closeOverlay, isDialogOpen);
+    handleClose(
+      closeDialog,
+      () => closeAllDialogs(id: id),
+      () => closeOverlay(id: id),
+      isDialogOpen,
+    );
     handleClose(
       closeBottomSheet,
-      closeAllBottomSheets,
-      closeOverlay,
+      () => closeAllBottomSheets(id: id),
+      () => closeOverlay(id: id),
       isBottomSheetOpen,
     );
   }
